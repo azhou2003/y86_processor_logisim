@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Step through a Y86-64 processor circuit running in Logisim-evolution.">
+  <title>Y86-64 Processor · Logisim Demo</title>
+  <link rel="icon" href="chip.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="./">Y86<span>/</span>64 <span class="wordmark-label">circuit lab</span></a>
+    <a href="https://github.com/azhou2003/y86_processor_logisim">View on GitHub ↗</a>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">Logisim-evolution 3.8.0 · Digital logic</p>
+      <h1 id="title">Inside a Y86-64 processor.</h1>
+      <p>Follow an instruction from ROM to writeback, then watch two programs turn bytes in memory into a result. Every snapshot comes from the original Logisim circuit.</p>
+      <a class="button primary" href="#explorer">Explore the trace ↓</a>
+      <a class="button" href="demo/y86_processor.circ" download>Download circuit</a>
+    </section>
+
+    <section aria-labelledby="datapath-title">
+      <p class="eyebrow">01 / Architecture</p>
+      <h2 id="datapath-title">The multicycle datapath</h2>
+      <ol class="datapath">
+        <li><span>01</span><strong>Fetch</strong><p>Read and align instruction bytes from ROM.</p></li>
+        <li><span>02</span><strong>Decode</strong><p>Select and read the source registers.</p></li>
+        <li><span>03</span><strong>Execute</strong><p>Compute with the ALU and set condition codes.</p></li>
+        <li><span>04</span><strong>Memory</strong><p>Read or write data RAM one byte at a time.</p></li>
+        <li><span>05</span><strong>Writeback</strong><p>Store results in the register file.</p></li>
+        <li><span>06</span><strong>Update PC</strong><p>Choose the address of the next instruction.</p></li>
+      </ol>
+    </section>
+
+    <section id="explorer" aria-labelledby="explorer-title">
+      <p class="eyebrow">02 / Execution</p>
+      <h2 id="explorer-title">Trace explorer</h2>
+      <p>Each step shows the circuit state just before the highlighted instruction. Step again to see what changed, or jump to the final <code>halt</code> to see the output.</p>
+      <noscript>The trace explorer requires JavaScript.</noscript>
+      <div class="console">
+        <div class="program-bar">
+          <div>
+            <label for="program">Program</label>
+            <select id="program">
+              <option value="matrix_addition">2×2 matrix addition</option>
+              <option value="sorting_alg">Selection sort</option>
+            </select>
+          </div>
+          <div class="downloads">
+            <a id="listing" href="demo/matrix_addition.yo" download>Download .yo</a>
+            <a id="image" href="demo/matrix_addition.mem" download>Download .mem</a>
+          </div>
+        </div>
+        <p id="program-note"></p>
+        <div class="controls">
+          <button id="reset" disabled>Reset</button>
+          <button id="back" disabled>Back</button>
+          <button id="step" class="primary" disabled>Step</button>
+          <button id="play" disabled>Play</button>
+          <button id="end" disabled>Jump to halt</button>
+        </div>
+        <label for="position" class="position-label">Trace position</label>
+        <input id="position" type="range" min="0" max="0" value="0" disabled>
+        <p id="status" role="status">Loading trace…</p>
+        <div class="panels">
+          <div class="panel">
+            <h3>Instruction listing</h3>
+            <ol id="instructions" tabindex="0" aria-label="Instruction listing"></ol>
+          </div>
+          <div class="panel">
+            <h3>Registers <span>hex</span></h3>
+            <p id="flags">OF — · SF — · ZF —</p>
+            <dl id="registers"></dl>
+          </div>
+        </div>
+        <div class="panel memory">
+          <h3>Output memory <span>signed decimal</span></h3>
+          <dl id="memory"></dl>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>Y86-64 processor in Logisim</span>
+    <a href="https://github.com/azhou2003/y86_processor_logisim#run-an-example-in-logisim">Run it in Logisim ↗</a>
+  </footer>
+</body>
+</html>

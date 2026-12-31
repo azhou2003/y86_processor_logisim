@@ -1,60 +1,42 @@
-import sys
+"""Convert Y86-64 object listings to Logisim-evolution ROM images."""
+
 import argparse
+import re
+from pathlib import Path
 
-def parse(line):
-    data = line.split('|')[0].strip()
-    if ':' not in data:
-        return None, None
-
-    addr = data.split(':')[0].strip()[2:]
-    data = data.split(':')[1].strip()
-
-    if len(data) == 0:
-        return None, None
-
-    assert(len(data) % 2 == 0)
-    num_bytes = int(len(data) / 2)
-
-    data_split = ''
-    for offset in range(num_bytes):
-        #print('offset: %d, idx: %d' % (offset, offset*2))
-        data_split += data[offset*2:offset*2+2] + ' '
-    return addr, data_split[:-1]
-
-def add(memory, addr, data):
-    #assert(len(data) % 2 == 0)
-    addr = int(addr, 16)
-    memory[addr] = data
 
 def translate(yo, mem):
-    #print("yo: %s, mem: %s" % (yo, mem))
-    memory = []
-    with open(yo, 'r') as f:
-        for line in f:
-            addr, data = parse(line)
-            if addr is not None:
-                #print('addr: %s data: %s(%d)' % (addr, data, len(data)))
-                memory.append((addr, data))
+    rows = ["v3.0 hex words addressed\n"]
+    with open(yo, encoding="utf-8") as source:
+        for line_number, line in enumerate(source, start=1):
+            address, separator, data = line.partition("|")[0].partition(":")
+            address, data = address.strip(), data.strip()
+            if not separator or not data:
+                continue
+            if not re.fullmatch(r"0x[0-9a-f]+", address, re.IGNORECASE):
+                raise ValueError(f"{yo}:{line_number}: expected a hexadecimal address")
+            if not re.fullmatch(r"(?:[0-9a-f]{2})+", data, re.IGNORECASE):
+                raise ValueError(f"{yo}:{line_number}: expected pairs of hexadecimal digits")
+            byte_words = " ".join(data[i:i + 2] for i in range(0, len(data), 2))
+            rows.append(f"{address[2:]}: {byte_words}\n")
 
-    f = open(mem, 'w')
-    f.write('v3.0 hex words addressed\n')
-    for addr, data in memory:
-        f.write('%s: %s\n' % (addr, data))
-    f.close()
-    print("Translated %s file to memory file logisim-evolution. Find %s." % (yo, mem))
+    Path(mem).write_text("".join(rows), encoding="utf-8")
+
 
 def main():
     parser = argparse.ArgumentParser(
-            prog="yo2mem",
-            description="y86-64 object file to logisim-evolution memory file translator",
-            formatter_class=argparse.ArgumentDefaultsHelpFormatter
+        description="Convert a Y86-64 object listing to a Logisim-evolution ROM image."
     )
-    parser.set_defaults(func=lambda x: parser.print_help())
-    parser.add_argument('yo', action='store', type=str, help="input yo file")
-    parser.add_argument('mem', action='store', type=str, help="output memory file")
+    parser.add_argument("yo", help="input .yo listing")
+    parser.add_argument("mem", help="output .mem image")
+    args = parser.parse_args()
 
-    args = parser.parse_args(sys.argv[1:])
-    translate(args.yo, args.mem)
+    try:
+        translate(args.yo, args.mem)
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"{parser.prog}: {error}\n")
+    print(f"Wrote {args.mem}")
+
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
