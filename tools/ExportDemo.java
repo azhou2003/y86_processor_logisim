@@ -1,5 +1,6 @@
 import com.cburch.logisim.circuit.Circuit;
 import com.cburch.logisim.circuit.CircuitState;
+import com.cburch.logisim.comp.ComponentDrawContext;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.file.Loader;
 import com.cburch.logisim.gui.hex.HexFile;
@@ -11,6 +12,11 @@ import com.cburch.logisim.std.memory.MemContents;
 import com.cburch.logisim.std.memory.Ram;
 import com.cburch.logisim.std.memory.Rom;
 
+import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -20,8 +26,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.StringJoiner;
 
-/** Records instruction-boundary snapshots using Logisim-evolution 3.8.0. */
-class ExportTrace {
+/** Renders the circuit and records instruction-boundary snapshots in Logisim-evolution 3.8.0. */
+class ExportDemo {
     private static final List<String> REGISTERS = List.of(
         "rax", "rcx", "rdx", "rbx", "rsp", "rbp", "rsi", "rdi",
         "r8", "r9", "r10", "r11", "r12", "r13", "r14"
@@ -32,8 +38,8 @@ class ExportTrace {
     public static void main(String[] args) {
         // Logisim starts simulator threads even when used without its GUI.
         try {
-            export("matrix_addition", 183, 95, 24, 176);
-            export("sorting_alg", 1, 2, 3, 4, 5, 6, 7, 8);
+            export("matrix_addition", true, 183, 95, 24, 176);
+            export("sorting_alg", false, 1, 2, 3, 4, 5, 6, 7, 8);
             System.exit(0);
         } catch (Exception error) {
             error.printStackTrace();
@@ -41,7 +47,7 @@ class ExportTrace {
         }
     }
 
-    private static void export(String program, long... expected) throws Exception {
+    private static void export(String program, boolean renderCircuit, long... expected) throws Exception {
         var file = new Loader(null).openLogisimFile(new File("y86_processor.circ"));
         var rom = Rom.getMemContents(component(file.getCircuit("Fetch"), "Instruction_Memory"));
         if (!HexFile.open(rom, OUTPUT.resolve(program + ".mem").toFile())) {
@@ -57,6 +63,9 @@ class ExportTrace {
         var registers = REGISTERS.stream().map(name -> component(circuit, name).getLocation()).toList();
         var propagator = state.getPropagator();
         propagator.propagate();
+        if (renderCircuit) {
+            renderCircuit(state);
+        }
         var ram = dataMemory(state);
 
         var frames = new ArrayList<String>();
@@ -86,7 +95,7 @@ class ExportTrace {
                         throw new IllegalStateException("Unexpected RAM output for " + program + " at word " + i);
                     }
                 }
-                var names = String.join(",", REGISTERS.stream().map(ExportTrace::quote).toList());
+                var names = String.join(",", REGISTERS.stream().map(ExportDemo::quote).toList());
                 Files.writeString(OUTPUT.resolve(program + ".json"),
                     "{\"registerNames\":[" + names + "],\"frames\":[\n" + String.join(",\n", frames) + "\n]}\n");
                 System.out.printf("%s: %d snapshots; halted at 0x%03x%n", program, frames.size(), instruction);
@@ -100,6 +109,34 @@ class ExportTrace {
             }
         }
         throw new IllegalStateException(program + " did not halt within " + TICK_LIMIT + " ticks");
+    }
+
+    private static void renderCircuit(CircuitState state) throws IOException {
+        var circuit = state.getCircuit();
+        var bounds = circuit.getBounds().expand(28);
+        var image = new BufferedImage(bounds.getWidth(), bounds.getHeight(), BufferedImage.TYPE_INT_RGB);
+        var base = image.createGraphics();
+        var drawing = (Graphics2D) base.create();
+        try {
+            base.setColor(Color.WHITE);
+            base.fillRect(0, 0, image.getWidth(), image.getHeight());
+            drawing.translate(-bounds.getX(), -bounds.getY());
+            drawing.setColor(new Color(225, 231, 225));
+            int gridX = Math.floorDiv(bounds.getX(), 10) * 10;
+            int gridY = Math.floorDiv(bounds.getY(), 10) * 10;
+            for (int x = gridX; x < bounds.getX() + bounds.getWidth(); x += 10) {
+                for (int y = gridY; y < bounds.getY() + bounds.getHeight(); y += 10) {
+                    drawing.fillRect(x, y, 1, 1);
+                }
+            }
+            drawing.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            drawing.setColor(Color.BLACK);
+            circuit.draw(new ComponentDrawContext(null, circuit, state, base, drawing), null);
+        } finally {
+            drawing.dispose();
+            base.dispose();
+        }
+        ImageIO.write(image, "png", OUTPUT.resolve("circuit.png").toFile());
     }
 
     private static Instance component(Circuit circuit, String label) {

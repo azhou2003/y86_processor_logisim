@@ -17,4 +17,4 @@ for program in matrix_addition sorting_alg; do
     cp "examples/$program.yo" site/demo/
 done
 cp y86_processor.circ site/demo/
-java -Djava.awt.headless=true -cp "$jar" tools/ExportTrace.java
+java -Djava.awt.headless=true -cp "$jar" tools/ExportDemo.java

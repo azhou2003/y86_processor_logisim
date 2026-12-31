@@ -2,7 +2,7 @@
 
 A 64-bit Y86 processor built in [Logisim-evolution 3.8.0](https://github.com/logisim-evolution/logisim-evolution/releases/tag/v3.8.0). The circuit implements a multicycle datapath: instruction fetch and alignment, register selection and writeback, ALU and condition codes, byte-addressed data memory, and program-counter updates.
 
-**[Open the interactive demo](https://azhou2003.github.io/y86_processor_logisim/)** to step through recordings of the circuit running both example programs. Follow the instruction listing, watch register values and flags change, and inspect the result in RAM.
+**[Open the interactive demo](https://azhou2003.github.io/y86_processor_logisim/)** to inspect a full-size Logisim rendering of the circuit and step through both example programs. Follow the instruction listing, watch register values and flags change, and inspect the result in RAM.
 
 ## Run an example in Logisim
 
