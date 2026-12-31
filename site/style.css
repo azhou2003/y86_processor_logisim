@@ -15,7 +15,7 @@
 body { margin: 0; color: var(--text); background: var(--background); }
 a { color: var(--accent); text-underline-offset: .25em; }
 button, select { font: inherit; }
-code, .wordmark, .eyebrow { font-family: var(--mono); }
+code, .eyebrow { font-family: var(--mono); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 .masthead, main, footer { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
@@ -28,10 +28,7 @@ code, .wordmark, .eyebrow { font-family: var(--mono); }
   color: var(--muted);
   font-size: .85rem;
 }
-.masthead { border-bottom: 1px solid var(--border); }
-.wordmark { font-weight: 750; text-decoration: none; color: var(--text); }
-.wordmark > span:first-child { color: var(--accent); }
-.wordmark-label { margin-inline-start: .4rem; color: var(--muted); font-weight: 400; }
+.masthead { justify-content: flex-end; border-bottom: 1px solid var(--border); }
 
 .intro {
   display: grid;
