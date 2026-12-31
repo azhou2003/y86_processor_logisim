@@ -11,16 +11,23 @@
 </head>
 <body>
   <header class="masthead">
-    <a class="wordmark" href="./">Y86<span>/</span>64 <span class="wordmark-label">circuit lab</span></a>
     <a href="https://github.com/azhou2003/y86_processor_logisim">View on GitHub ↗</a>
   </header>
   <main>
     <section class="intro" aria-labelledby="title">
-      <p class="eyebrow">Logisim-evolution 3.8.0 · Digital logic</p>
-      <h1 id="title">Inside a Y86-64 processor.</h1>
-      <p>Follow an instruction from ROM to writeback, then watch two programs turn bytes in memory into a result. Every snapshot comes from the original Logisim circuit.</p>
-      <a class="button primary" href="#explorer">Explore the trace ↓</a>
-      <a class="button" href="demo/y86_processor.circ" download>Download circuit</a>
+      <div class="intro-copy">
+        <p class="eyebrow">Logisim-evolution 3.8.0</p>
+        <h1 id="title">Y86-64 processor</h1>
+        <p>A logic circuit I created for educational purposes to learn computer instruction set architecture</p>
+        <a class="button" href="demo/y86_processor.circ" download>Download circuit</a>
+      </div>
+      <figure class="circuit-preview">
+        <a href="demo/circuit.png" target="_blank" rel="noopener">
+          <img src="demo/circuit.png" width="2807" height="1635" alt="Logisim view of the top-level Y86 circuit with wired Fetch, register file, Execute, Memory, and PC update blocks.">
+          <span class="circuit-zoom">Open full size ↗</span>
+        </a>
+        <figcaption><code>main</code> subcircuit · Matrix addition loaded, before the first clock tick</figcaption>
+      </figure>
     </section>
 
     <section aria-labelledby="datapath-title">
